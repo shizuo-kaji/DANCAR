@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DANCAR: Disk-ANChor ARrangement for Directed Graphs (ICML 2020)</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body data-lang="ja">
+  <header class="site-header">
+    <div class="header-top">
+      <div class="title-block">
+        <h1 data-i18n="siteTitle">DANCAR: 有向グラフのための円板・アンカー配置表現</h1>
+        <p class="subtitle" data-i18n="siteSubtitle">
+          Hata, Kaji, Yoshida &amp; Fujisawa (ICML 2020, PMLR 119:4127–4137) インタラクティブ Web デモ
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="btn-lang" class="btn" type="button" data-i18n="langToggle">EN</button>
+        <a class="btn" href="https://proceedings.mlr.press/v119/hata20a.html" target="_blank" rel="noopener" data-i18n="paperLink">ICML 2020 論文</a>
+        <a class="btn" href="https://github.com/shizuo-kaji/DANCAR" target="_blank" rel="noopener" data-i18n="repoLink">GitHub リポジトリ</a>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" type="button" data-tab="tab-optimize" data-i18n="tabOptimize">2次元配置の最適化と比較</button>
+      <button class="tab-btn" type="button" data-tab="tab-theorems" data-i18n="tabTheorems">構成的埋め込み定理 (命題1・命題2)</button>
+      <button class="tab-btn" type="button" data-tab="tab-twitter" data-i18n="tabTwitter">大規模ネットワーク可視化と実験結果</button>
+      <button class="tab-btn" type="button" data-tab="tab-method" data-i18n="tabMethod">数理定式化と文献情報</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: Live 2D Optimization & Comparison -->
+    <section id="tab-optimize" class="tab-panel active">
+      <div class="workspace-grid">
+        <aside class="card">
+          <h2 data-i18n="controlsHeading">対象グラフと最適化設定</h2>
+
+          <div class="control-group">
+            <label>
+              <span data-i18n="presetLabel">プリセット有向グラフ</span>
+              <span id="graph-summary-badge" style="color:var(--text-muted);font-weight:500;">|V| = 9, |E| = 9</span>
+            </label>
+            <select id="select-preset">
+              <option value="path_plus_cycle" data-i18n="presetFig10Path">閉路＋分岐パス (論文 Fig. 10 上段)</option>
+              <option value="cycle_plus_cycle" data-i18n="presetFig10Cycle">結合閉路＋辺 (8,2) (論文 Fig. 10 下段)</option>
+              <option value="cycle3" data-i18n="presetCycle3">有向3閉路 (論文 Fig. 6: 0→1→2→0)</option>
+              <option value="chain3" data-i18n="presetChain3">非推移的パス (論文 Fig. 4: A→B→C)</option>
+              <option value="uk" data-i18n="presetUK">UK 小規模 DAG (8頂点・10有向辺)</option>
+              <option value="circle8" data-i18n="presetCircle8">有向8閉路 (circle.csv)</option>
+            </select>
+          </div>
+
+          <div class="btn-row">
+            <button id="btn-toggle-fig10" type="button" class="btn btn-sm" style="width:100%;" data-i18n="toggleFig10Btn">
+              辺 (8 → 2) を追加／削除 (論文 Fig. 10)
+            </button>
+          </div>
+
+          <hr style="border:0;border-top:1px solid var(--border-light);margin:12px 0;">
+
+          <h3 data-i18n="optimHeading">リアルタイム最適化操作</h3>
+          <div class="btn-row">
+            <button id="btn-play" type="button" class="btn btn-primary btn-sm" data-i18n="playBtn">一時停止</button>
+            <button id="btn-step" type="button" class="btn btn-sm" data-i18n="stepBtn">+25 ステップ</button>
+            <button id="btn-reset" type="button" class="btn btn-sm" data-i18n="resetBtn">初期化</button>
+          </div>
+          <div class="btn-row">
+            <button id="btn-export-json" type="button" class="btn btn-sm" data-i18n="exportJsonBtn">JSON 出力</button>
+            <button id="btn-export-csv" type="button" class="btn btn-sm" data-i18n="exportCsvBtn">CSV 出力</button>
+          </div>
+
+          <div class="control-group">
+            <label><span data-i18n="lrLabel">学習率 α</span><span id="val-lr">0.040</span></label>
+            <input id="slider-lr" type="range" min="0.005" max="0.12" step="0.005" value="0.040">
+          </div>
+          <div class="control-group">
+            <label><span data-i18n="marginLabel">境界マージン μ</span><span id="val-margin">0.06</span></label>
+            <input id="slider-margin" type="range" min="0.01" max="0.25" step="0.01" value="0.06">
+          </div>
+          <div class="control-group">
+            <label><span data-i18n="lambdaNegLabel">負例重み λ_neg</span><span id="val-lneg">4.0</span></label>
+            <input id="slider-lneg" type="range" min="0.5" max="12.0" step="0.5" value="4.0">
+          </div>
+          <div class="control-group">
+            <label><span data-i18n="lambdaAncLabel">アンカー重み λ_anc</span><span id="val-lanc">2.0</span></label>
+            <input id="slider-lanc" type="range" min="0.5" max="8.0" step="0.5" value="2.0">
+          </div>
+
+          <div class="control-group" style="margin-top:8px;">
+            <label style="justify-content:flex-start;gap:8px;cursor:pointer;">
+              <input id="chk-edges" type="checkbox" checked>
+              <span data-i18n="showEdgesLabel">再構成エッジ・正解エッジを重ねて表示</span>
+            </label>
+          </div>
+
+          <hr style="border:0;border-top:1px solid var(--border-light);margin:12px 0;">
+
+          <h3 data-i18n="synthHeading">ブラウザ内ランダムグラフ生成</h3>
+          <div class="control-group">
+            <label data-i18n="synthKindLabel">グラフ構造クラス</label>
+            <select id="select-synth-kind">
+              <option value="bicycles" data-i18n="synthOptBicycles">結合有向閉路</option>
+              <option value="cycle" data-i18n="synthOptCycle">単純有向閉路</option>
+              <option value="dag" data-i18n="synthOptDag">ランダム有向非巡回グラフ (DAG)</option>
+              <option value="digraph" data-i18n="synthOptDigraph">一般ランダム有向グラフ</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label data-i18n="synthNodesLabel">頂点数 |V|</label>
+            <input id="input-synth-n" type="number" min="3" max="30" value="10">
+          </div>
+          <button id="btn-gen-synth" type="button" class="btn btn-sm" style="width:100%;margin-bottom:12px;" data-i18n="synthGenBtn">
+            合成グラフを生成
+          </button>
+
+          <h3 data-i18n="uploadHeading">ローカルファイル読込 (完全ブラウザ内処理)</h3>
+          <div id="drop-zone" class="drop-zone" data-i18n="dropText">
+            .csv / .txt / .net ファイルをドロップ、またはクリックして選択
+          </div>
+          <input id="file-input" type="file" accept=".csv,.txt,.net" style="display:none;">
+        </aside>
+
+        <div>
+          <div class="canvas-grid-2">
+            <div class="canvas-box">
+              <div class="canvas-header">
+                <span data-i18n="dancarCanvasTitle">DANCAR: {x_v} ⊂ D(c_v, r_v) (提案手法)</span>
+              </div>
+              <canvas id="canvas-dancar"></canvas>
+              <div id="metrics-dancar" class="metric-strip"></div>
+            </div>
+
+            <div class="canvas-box">
+              <div class="canvas-header">
+                <span data-i18n="diskCanvasTitle">Disk Embedding: D(c_w, r_w) ⊂ D(c_v, r_v) (DAG 比較手法)</span>
+              </div>
+              <canvas id="canvas-disk"></canvas>
+              <div id="metrics-disk" class="metric-strip"></div>
+            </div>
+          </div>
+
+          <div class="legend-bar">
+            <span class="legend-item"><span class="swatch-line"></span> <span data-i18n="legendTP">True Positive (正しく再構成された有向辺)</span></span>
+            <span class="legend-item"><span class="swatch-line swatch-fp"></span> <span data-i18n="legendFP">False Positive (過剰に生成された偽陽性辺)</span></span>
+            <span class="legend-item"><span class="swatch-line swatch-fn"></span> <span data-i18n="legendFN">False Negative (未検出の有向辺)</span></span>
+          </div>
+          <p class="hint-note" data-i18n="dragHint">
+            操作ヒント: DANCAR キャンバス上のアンカー点・円板中心 (+)・円板外周をマウスでドラッグすると、包含関係によるグラフ再構成がその場で更新されます。
+          </p>
+
+          <div class="canvas-box" style="margin-top:14px;">
+            <div class="canvas-header">
+              <span data-i18n="historyCanvasTitle">最適化推移 (クリックでエポック時点を検証)</span>
+            </div>
+            <canvas id="canvas-history" style="height:175px;cursor:pointer;"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Constructive Theorems (Proposition 1 & Proposition 2) -->
+    <section id="tab-theorems" class="tab-panel">
+      <div class="card" style="margin-bottom:18px;">
+        <h2 data-i18n="prop1Title">命題1・アルゴリズム1: 有向木の R² 厳密閉形式埋め込み</h2>
+        <p style="margin:4px 0 12px 0;color:var(--text-muted);" data-i18n="prop1Desc">
+          任意の根付き有向木は、深さに応じて半径を公比 t で指数減衰させる O(|V|) の決定論的構成により、最適化なしで F1 = 1.000 で R² に厳密埋め込み可能です（論文 Fig. 7）。
+        </p>
+
+        <div class="workspace-grid">
+          <div>
+            <div class="control-group">
+              <label><span data-i18n="branchingLabel">分岐数 b</span><span id="val-tree-b">3</span></label>
+              <input id="slider-tree-b" type="range" min="1" max="5" step="1" value="3">
+            </div>
+            <div class="control-group">
+              <label><span data-i18n="depthLabel">木の深さ L</span><span id="val-tree-d">4</span></label>
+              <input id="slider-tree-d" type="range" min="1" max="5" step="1" value="4">
+            </div>
+            <div style="font-size:0.84rem;color:var(--text-muted);margin-top:10px;">
+              $$\alpha = -\frac{(b-1)\pi}{2b}, \quad p = \cos\alpha, \quad q = \cos 2\alpha$$
+              $$t = \frac{\sqrt{(p+q)^2 + 4p} - p + q}{2(q+1)}, \quad k = \frac{1}{\sqrt{1+t^2}}$$
+              $$c_v = c_u + r_u k(\cos\theta_v, \sin\theta_v), \quad r_v = t\,r_u$$
+            </div>
+          </div>
+
+          <div class="canvas-box">
+            <div class="canvas-header">
+              <span data-i18n="treeCanvasTitle">アルゴリズム1: 有向木の厳密配置 (x_v = c_v)</span>
+            </div>
+            <canvas id="canvas-tree" style="height:360px;cursor:default;"></canvas>
+            <div id="metrics-tree" class="metric-strip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="prop2Title">命題2: Poincaré 円板からユークリッド DANCAR への厳密等長変換</h2>
+        <p style="margin:4px 0 12px 0;color:var(--text-muted);" data-i18n="prop2Desc">
+          Poincaré 単位円板内の双曲球 D_P(x_v, r) は、中心がシフトしたユークリッド円板 D_E(c_v, R_v) とアンカー x_v の組として厳密に表現できます。左図の点をドラッグして確認できます。
+        </p>
+
+        <div class="control-group" style="max-width:340px;">
+          <label><span data-i18n="hypRadiusLabel">双曲距離しきい値 r</span><span id="val-hyp-r">1.35</span></label>
+          <input id="slider-hyp-r" type="range" min="0.40" max="2.60" step="0.05" value="1.35">
+        </div>
+
+        <div class="canvas-grid-2">
+          <div class="canvas-box">
+            <div class="canvas-header"><span data-i18n="poincareLeftTitle">Poincaré 円板 B² (点 x_v をドラッグ可能)</span></div>
+            <canvas id="canvas-poincare" style="height:340px;"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-header"><span data-i18n="poincareRightTitle">変換後のユークリッド DANCAR {x_v} ⊂ D_E(c_v, R_v)</span></div>
+            <canvas id="canvas-poincare-dancar" style="height:340px;cursor:default;"></canvas>
+          </div>
+        </div>
+        <div id="metrics-poincare" class="metric-strip" style="border:1px solid var(--border-light);border-top:0;border-radius:0 0 6px 6px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Large-Network Twitter Visualization & WordNet Table 2 -->
+    <section id="tab-twitter" class="tab-panel">
+      <div class="card" style="margin-bottom:18px;">
+        <h2 data-i18n="twHeading">Twitter 1,000頂点サブグラフの可視化 (論文 4節 / Figure 11)</h2>
+        <p style="margin:4px 0 12px 0;color:var(--text-muted);" data-i18n="twDesc">
+          2次元 DANCAR 配置はクラスタ構造と階層性を同時に捉え、円板半径は出次数（フォロワー数）と正の相関を示します。また 10次元空間 R¹⁰ では全 1,972 有向辺を F1 = 1.000 で完全再構成します。
+        </p>
+
+        <div class="btn-row">
+          <button id="btn-tw-all" type="button" class="btn btn-sm" data-i18n="twViewAll">ネットワーク全体 (Fig. 11B)</button>
+          <button id="btn-tw-out" type="button" class="btn btn-sm" data-i18n="twViewOutHub">最大出次数ハブ v_out と隣接頂点 (Fig. 11C)</button>
+          <button id="btn-tw-in" type="button" class="btn btn-sm" data-i18n="twViewInHub">最大入次数ハブ v_in と隣接頂点 (Fig. 11D)</button>
+        </div>
+
+        <div class="canvas-grid-2">
+          <div class="canvas-box">
+            <div class="canvas-header"><span data-i18n="twMainCanvasTitle">2次元 DANCAR 配置 (twitter_1000.csv)</span></div>
+            <canvas id="canvas-twitter-main" style="height:370px;cursor:default;"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-header"><span data-i18n="twScatterTitle">出次数と学習された円板半径の関係 (点をクリックして頂点を選択)</span></div>
+            <canvas id="canvas-twitter-scatter" style="height:370px;cursor:pointer;"></canvas>
+          </div>
+        </div>
+        <div id="metrics-twitter" class="metric-strip" style="border:1px solid var(--border-light);border-top:0;"></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="benchHeading">WordNet 名詞推移閉包ベンチマーク結果 (論文 Table 2 — 82,076頂点・660,846有向辺)</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th><span class="lang-ja">手法</span><span class="lang-en">Method</span></th>
+              <th><span class="lang-ja">再構成</span><span class="lang-en">Reconstruction</span> <span style="white-space:nowrap;">(100%, \(\mathbb{R}^{10}\))</span></th>
+              <th><span class="lang-ja">再構成</span><span class="lang-en">Reconstruction</span> <span style="white-space:nowrap;">(100%, \(\mathbb{R}^{20}\))</span></th>
+              <th><span class="lang-ja">リンク予測</span><span class="lang-en">Link Prediction</span> <span style="white-space:nowrap;">(50%, \(\mathbb{R}^{10}\))</span></th>
+              <th><span class="lang-ja">リンク予測</span><span class="lang-en">Link Prediction</span> <span style="white-space:nowrap;">(50%, \(\mathbb{R}^{20}\))</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>DANCAR (<span class="lang-ja">提案手法</span><span class="lang-en">Proposed</span>)</strong></td>
+              <td><strong>F1 = 0.982</strong></td>
+              <td><strong>F1 = 0.993</strong></td>
+              <td><strong>F1 = 0.787</strong></td>
+              <td><strong>F1 = 0.709</strong></td>
+            </tr>
+            <tr>
+              <td>Poincaré Embedding (Nickel &amp; Kiela, 2017)</td>
+              <td>mAP = 0.635</td>
+              <td>mAP = 0.654</td>
+              <td>mAP = 0.675</td>
+              <td>mAP = 0.675</td>
+            </tr>
+            <tr>
+              <td>Disk Embedding (Suzuki et al., 2019)</td>
+              <td>F1 = 0.057</td>
+              <td>F1 = 0.052</td>
+              <td>F1 = 0.151</td>
+              <td>F1 = 0.114</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: Mathematical Formulation & Citation -->
+    <section id="tab-method" class="tab-panel">
+      <div class="card" style="margin-bottom:18px;">
+        <h2 data-i18n="methodRefHeading">フレームワーク概要と数理定式化</h2>
+        <div class="scheme-wrap">
+          <img class="lang-en" src="./assets/scheme.svg" alt="Nested Subspace Arrangement and DANCAR Scheme">
+          <img class="lang-ja" src="./assets/scheme_ja.svg" alt="入れ子部分空間配置と DANCAR の全体スキーム">
+        </div>
+
+        <div class="math-grid-2" style="margin-top:14px;">
+          <div class="card" style="background:var(--bg);">
+            <h3 data-i18n="cardNssTitle">入れ子部分空間配置 (NSS) と DANCAR</h3>
+            <p class="lang-ja">
+              距離空間 \((X, d)\) の部分空間の入れ子列 \(A_1 \subset A_2 \subset \dots \subset A_n \subset X\) を深さ \(n\) の Nested Subspace (NSS) と呼びます。
+              <strong>DANCAR</strong> は \(X = \mathbb{R}^d, n = 2\) の具体化であり、各頂点 \(v \in V\) をアンカー点 \(x_v \in \mathbb{R}^d\) と閉球 \(D(c_v, r_v)\) の対へ写像します：
+            </p>
+            <p class="lang-en">
+              An ascending sequence of subspaces \(A_1 \subset A_2 \subset \dots \subset A_n \subset X\) in a metric space \((X, d)\) defines a Nested Subspace (NSS) of depth \(n\).
+              <strong>DANCAR</strong> instantiates \(X = \mathbb{R}^d, n = 2\), mapping each vertex \(v \in V\) to an anchor point \(x_v \in \mathbb{R}^d\) inside a closed Euclidean ball \(D(c_v, r_v)\):
+            </p>
+            $$v \mapsto \bigl(\{x_v\} \subset D(c_v, r_v)\bigr), \qquad (u, v) \in E \iff x_v \in D(c_u, r_u).$$
+            <p class="lang-ja">
+              点と球の包含関係は対称律も推移律も強制しないため、有向閉路や非推移的関係（\(u \to v \to w\) だが \(u \not\to w\)）を忠実に表現できます。
+            </p>
+            <p class="lang-en">
+              Because point-in-ball membership imposes neither symmetry nor transitivity, DANCAR faithfully represents directed cycles and non-transitive chains (\(u \to v \to w\) without \(u \to w\)).
+            </p>
+          </div>
+
+          <div class="card" style="background:var(--bg);">
+            <h3 data-i18n="cardLossTitle">目的関数と Poincaré 球との等価性</h3>
+            <p class="lang-ja">マージン \(\mu > 0\) を伴う3項ヒンジ損失を最小化します：</p>
+            <p class="lang-en">Embeddings are learned by minimizing the three-term margin hinge objective <span style="white-space:nowrap;">(\(\mu > 0\)):</span></p>
+            $$L_{\mathrm{pos}} = \frac{1}{|E|}\sum_{(u,v)\in E}\operatorname{ReLU}\bigl(\|c_u - x_v\|_2 - r_u + \mu\bigr)$$
+            $$L_{\mathrm{neg}} = \frac{1}{|E^c|}\sum_{(u,v)\in E^c}\operatorname{ReLU}\bigl(r_u - \|c_u - x_v\|_2 + \mu\bigr)$$
+            $$L_{\mathrm{anc}} = \frac{1}{|V|}\sum_{v\in V}\operatorname{ReLU}\bigl(\|c_v - x_v\|_2 - r_v + \mu\bigr)$$
+            <p class="lang-ja">また命題2により、Poincaré 球 \(\mathbb{B}^d\) 上の任意の埋め込み \(\{x_v\}\)（双曲半径 \(r_v\)）は次式でユークリッド DANCAR に厳密変換されます：</p>
+            <p class="lang-en">By Proposition 2, any Poincaré ball embedding \(\{x_v\} \subset \mathbb{B}^d\) with hyperbolic radii \(r_v\) converts analytically to an exact Euclidean DANCAR arrangement:</p>
+            $$K_v = \frac{\cosh r_v - 1}{2}(1-\|x_v\|_2^2), \quad c_v = \frac{x_v}{K_v+1}, \quad R_v = \sqrt{\frac{K_v}{K_v+1}\left(1 - \frac{\|x_v\|_2^2}{K_v+1}\right)}.$$
+          </div>
+        </div>
+      </div>
+
+      <div class="math-grid-2">
+        <div class="card">
+          <h3 data-i18n="cardQuickstartTitle">Python パッケージ利用例 (PyTorch)</h3>
+          <pre class="code-block lang-en">pip install -e .
+
+# CLI: Fit DANCAR on Paper Fig. 10 or Twitter 1,000-node network
+dancar fit cycle_plus_cycle -d 2 -e 400 --plot -o outputs/fig10
+dancar fit twitter_1000 -d 10 -e 900 --lambda-neg 80 -o outputs/twitter10d
+
+# Exact O(|V|) R^2 tree embedding (Algorithm 1)
+dancar tree my_tree.csv --plot -o outputs/tree</pre>
+          <pre class="code-block lang-ja">pip install -e .
+
+# CLI: 論文 Fig. 10 や Twitter 1,000頂点ネットワークの DANCAR 学習
+dancar fit cycle_plus_cycle -d 2 -e 400 --plot -o outputs/fig10
+dancar fit twitter_1000 -d 10 -e 900 --lambda-neg 80 -o outputs/twitter10d
+
+# 有向木の O(|V|) R^2 厳密閉形式埋め込み (Algorithm 1)
+dancar tree my_tree.csv --plot -o outputs/tree</pre>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="cardCitationTitle">書誌情報・引用 (ICML 2020)</h3>
+          <pre class="code-block">@inproceedings{hata2020nested,
+  title     = {Nested Subspace Arrangement for Representation of Relational Data},
+  author    = {Hata, Nozomi and Kaji, Shizuo and Yoshida, Akihiro and Fujisawa, Katsuki},
+  booktitle = {Proceedings of the 37th International Conference on Machine Learning},
+  pages     = {4127--4137},
+  year      = {2020},
+  volume    = {119},
+  series    = {Proceedings of Machine Learning Research},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v119/hata20a.html}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span data-i18n="footerLicense">MIT License — Hata, Kaji, Yoshida &amp; Fujisawa (ICML 2020)</span>
+    <span data-i18n="footerGrant">研究助成: JST CREST, JST COI プログラム, JSPS 科研費 JP16H01707</span>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

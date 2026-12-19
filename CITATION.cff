@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+title: "DANCAR: Disk-ANChor ARrangement for Directed Graph Embedding"
+message: "If you use this software, please cite the ICML 2020 paper below."
+type: software
+license: MIT
+version: 2.0.0
+repository-code: "https://github.com/shizuo-kaji/DANCAR"
+url: "https://shizuo-kaji.github.io/DANCAR/"
+authors:
+  - family-names: Hata
+    given-names: Nozomi
+    affiliation: "Graduate School of Mathematics, Kyushu University"
+  - family-names: Kaji
+    given-names: Shizuo
+    affiliation: "Institute of Mathematics for Industry, Kyushu University"
+  - family-names: Yoshida
+    given-names: Akihiro
+    affiliation: "Graduate School of Mathematics, Kyushu University"
+  - family-names: Fujisawa
+    given-names: Katsuki
+    affiliation: "Institute of Mathematics for Industry, Kyushu University"
+preferred-citation:
+  type: conference-paper
+  title: "Nested Subspace Arrangement for Representation of Relational Data"
+  authors:
+    - family-names: Hata
+      given-names: Nozomi
+    - family-names: Kaji
+      given-names: Shizuo
+    - family-names: Yoshida
+      given-names: Akihiro
+    - family-names: Fujisawa
+      given-names: Katsuki
+  collection-title: "Proceedings of the 37th International Conference on Machine Learning"
+  collection-type: proceedings
+  volume: 119
+  start: 4127
+  end: 4137
+  year: 2020
+  publisher:
+    name: "PMLR"
+  url: "https://proceedings.mlr.press/v119/hata20a.html"

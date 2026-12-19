@@ -1,0 +1,25 @@
+# Local archive (not part of the public GitHub repository)
+_local_archive/
+
+# Python caches & build artifacts (keep out of git and Dropbox builds)
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Run outputs
+result/
+outputs/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

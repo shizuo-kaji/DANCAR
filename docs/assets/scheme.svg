@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 285" width="980" height="285" role="img" aria-label="DANCAR and Nested Subspace Arrangement Scheme">
+  <defs>
+    <style>
+      .bg { fill: #fbfcfe; stroke: #d8e0ea; stroke-width: 1.2; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.3; rx: 8; }
+      .card-accent { fill: #f8fafc; stroke: #2b5c8f; stroke-width: 1.5; rx: 8; }
+      .hdr { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; fill: #334155; }
+      .math { font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 12px; font-style: italic; fill: #0f172a; }
+      .badge { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 10px; font-weight: 700; fill: #ffffff; }
+      .arrow { stroke: #475569; stroke-width: 1.8; fill: none; marker-end: url(#arrowhead); }
+      .edge-line { stroke: #1e293b; stroke-width: 1.5; fill: none; marker-end: url(#smallarrow); }
+    </style>
+    <marker id="arrowhead" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#475569"/>
+    </marker>
+    <marker id="smallarrow" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto">
+      <polygon points="0 0, 7 2.5, 0 5" fill="#1e293b"/>
+    </marker>
+  </defs>
+
+  <rect x="4" y="4" width="972" height="277" rx="10" class="bg"/>
+  <text x="24" y="28" class="hdr" style="font-size:14px;">Nested Subspace Arrangement &amp; DANCAR (Disk-ANChor ARrangement) — End-to-End Framework</text>
+
+  <!-- Stage 1: Directed Graph Input -->
+  <rect x="20" y="44" width="205" height="220" class="card"/>
+  <rect x="20" y="44" width="205" height="26" rx="8" fill="#1e3a5f"/>
+  <text x="32" y="61" class="badge">1. Relational Data G = (V, E)</text>
+
+  <!-- Small cyclic + hierarchical digraph icon -->
+  <circle cx="82" cy="108" r="13" fill="#dbeafe" stroke="#2b5c8f" stroke-width="1.5"/>
+  <text x="78" y="112" class="math">u</text>
+  <circle cx="156" cy="108" r="13" fill="#fce7f3" stroke="#b84a62" stroke-width="1.5"/>
+  <text x="152" y="112" class="math">v</text>
+  <circle cx="119" cy="162" r="13" fill="#dcfce7" stroke="#2e8b6e" stroke-width="1.5"/>
+  <text x="114" y="166" class="math">w</text>
+
+  <line x1="96" y1="108" x2="140" y2="108" class="edge-line"/>
+  <line x1="148" y1="120" x2="128" y2="149" class="edge-line"/>
+  <line x1="110" y1="150" x2="90" y2="121" class="edge-line"/>
+
+  <text x="32" y="198" class="sub">• Directed cycles &amp; non-DAGs</text>
+  <text x="32" y="216" class="sub">• Non-transitive chains (u→v→w)</text>
+  <text x="32" y="234" class="sub">• Hierarchies &amp; scale-free hubs</text>
+  <text x="32" y="252" class="sub">• CSV chains, Pajek .net, NetworkX</text>
+
+  <line x1="227" y1="154" x2="251" y2="154" class="arrow"/>
+
+  <!-- Stage 2: DANCAR Geometric Representation -->
+  <rect x="255" y="44" width="235" height="220" class="card-accent"/>
+  <rect x="255" y="44" width="235" height="26" rx="8" fill="#2b5c8f"/>
+  <text x="267" y="61" class="badge">2. Depth-2 NSS Geometry in R^d</text>
+
+  <!-- Geometric Disk + Anchor illustration -->
+  <circle cx="342" cy="128" r="44" fill="#2b5c8f" fill-opacity="0.16" stroke="#2b5c8f" stroke-width="1.6"/>
+  <circle cx="408" cy="134" r="32" fill="#c95d3f" fill-opacity="0.18" stroke="#c95d3f" stroke-width="1.6"/>
+
+  <!-- Centers and Anchors -->
+  <circle cx="342" cy="128" r="2.5" fill="#2b5c8f"/>
+  <text x="323" y="124" class="math">c_u</text>
+  <circle cx="315" cy="144" r="4" fill="#1e3a5f" stroke="#ffffff" stroke-width="1"/>
+  <text x="304" y="159" class="math">x_u</text>
+  <line x1="342" y1="128" x2="315" y2="144" stroke="#2b5c8f" stroke-width="1" stroke-dasharray="2,2"/>
+
+  <!-- x_v inside D(c_u, r_u) AND inside D(c_v, r_v) -->
+  <circle cx="408" cy="134" r="2.5" fill="#c95d3f"/>
+  <text x="413" y="138" class="math">c_v</text>
+  <circle cx="379" cy="131" r="4.2" fill="#b91c1c" stroke="#ffffff" stroke-width="1"/>
+  <text x="368" y="120" class="math">x_v</text>
+  <line x1="408" y1="134" x2="379" y2="131" stroke="#c95d3f" stroke-width="1" stroke-dasharray="2,2"/>
+
+  <text x="268" y="196" class="math">v ↦ ({x_v} ⊂ D(c_v, r_v))</text>
+  <text x="268" y="216" class="sub">• Edge (u, v) ∈ E  ⇔  x_v ∈ D(c_u, r_u)</text>
+  <text x="268" y="234" class="sub">• Asymmetric &amp; non-transitive</text>
+  <text x="268" y="252" class="sub">• Special case x_v = c_v: Disk Embedding</text>
+
+  <line x1="492" y1="154" x2="516" y2="154" class="arrow"/>
+
+  <!-- Stage 3: Optimization & Constructive Theorems -->
+  <rect x="520" y="44" width="215" height="220" class="card"/>
+  <rect x="520" y="44" width="215" height="26" rx="8" fill="#2e6b5e"/>
+  <text x="532" y="61" class="badge">3. Learning &amp; Exact Theorems</text>
+
+  <text x="532" y="90" class="hdr" style="font-size:11.5px;">PyTorch Hinge Optimization</text>
+  <text x="532" y="108" class="math" style="font-size:11px;">L = L_pos + λ_neg L_neg + λ_anc L_anc</text>
+  <text x="532" y="125" class="sub">• Smooth softplus radius r_v &gt; 0</text>
+  <text x="532" y="142" class="sub">• Exact E^c GPU/CPU neg. sampling</text>
+
+  <line x1="532" y1="155" x2="723" y2="155" stroke="#e2e8f0" stroke-width="1.2"/>
+
+  <text x="532" y="174" class="hdr" style="font-size:11.5px;">Closed-Form Constructions</text>
+  <text x="532" y="193" class="sub">• Prop. 1 (Alg. 1): O(|V|) exact</text>
+  <text x="540" y="209" class="sub">embedding of any tree in R^2</text>
+  <text x="532" y="228" class="sub">• Prop. 2: Isometric conversion</text>
+  <text x="540" y="244" class="sub">Poincaré ball B^d → Euclid DANCAR</text>
+
+  <line x1="737" y1="154" x2="761" y2="154" class="arrow"/>
+
+  <!-- Stage 4: Fast Reconstruction & Interactive Demo -->
+  <rect x="765" y="44" width="195" height="220" class="card"/>
+  <rect x="765" y="44" width="195" height="26" rx="8" fill="#334155"/>
+  <text x="777" y="61" class="badge">4. Reconstruction &amp; Output</text>
+
+  <text x="777" y="90" class="hdr" style="font-size:11.5px;">Scalable Spatial Indexing</text>
+  <text x="777" y="108" class="sub">• cKDTree ball queries (d ≤ 8)</text>
+  <text x="777" y="125" class="sub">• Blocked BLAS norms (d &gt; 8)</text>
+
+  <line x1="777" y1="138" x2="948" y2="138" stroke="#e2e8f0" stroke-width="1.2"/>
+
+  <text x="777" y="157" class="hdr" style="font-size:11.5px;">Evaluation &amp; Interfaces</text>
+  <text x="777" y="175" class="sub">• Reconstruction F1, P, R</text>
+  <text x="777" y="192" class="sub">• Link prediction AUC &amp; mAP</text>
+  <text x="777" y="209" class="sub">• Hub &amp; degree-radius analysis</text>
+  <text x="777" y="229" class="sub" style="font-weight:600;fill:#1e3a5f;">• Interactive Web Demo (docs/)</text>
+  <text x="777" y="246" class="sub" style="font-weight:600;fill:#1e3a5f;">• Python API &amp; `dancar` CLI</text>
+</svg>
